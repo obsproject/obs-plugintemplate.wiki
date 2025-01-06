@@ -1,5 +1,14 @@
 ## Contents
 
+1. [Code Signing On macOS](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#code-signing-on-macos)
+2. [Types Of Code Signatures](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#types-of-code-signatures)
+3. [How To Apply Code Signatures](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#how-to-apply-code-signatures)
+4. [Notarization](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#notarization)
+5. [Repercussions for OBS Studio](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#repercussions-for-obs-studio)
+6. [Change Code Signing Settings](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#change-code-signing-settings)
+7. [Setting Up Code Signing For GitHub Actions](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions)
+8. [Generating Codesigning Certificates Without An Apple Device](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#generating-codesigning-certificates-without-an-apple-device)
+
 ## Code Signing On macOS
 
 Codesigning was introduced by Apple first on iOS and later macOS to associate distributed code via its own AppStore with a registered developer but also detect any possible tampering to an application (as it would make the signature invalid).
@@ -66,7 +75,7 @@ When working with Xcode, the notarization process can be done from within the ID
 
 For the time being official OBS Studio releases will be code signed and notarized with a specific exception to allow it to load modules that are _not_ signed with the same certificate (which is the default requirement for applications that opt in to the "hardened runtime"). This allows OBS Studio to load plugins signed by different developers.
 
-This will _not_ allow OBS Studio to load unsigned plugins or plugins signed with an ad-hoc signature from another machine however. Users thus need to be instructed to apply an ad-hoc signature themselves to the plugin to enable it to load.
+This will _not_ allow OBS Studio to load unsigned plugins on Apple Silicon-based Macs. Users thus need to be instructed to apply an ad-hoc signature themselves to the plugin to enable it to load.
 
 ## Change Code Signing Settings
 
@@ -102,3 +111,53 @@ The plugin template supports code signing on GitHub Actions out of the box. The 
 > **DO NOT USE YOUR APPLE ID PASSWORD FOR NOTARIZATION!** 
 >
 > Create a new temporary "app password" for use on CI instead.
+
+## Generating Codesigning Certificates Without An Apple Device
+
+While it is necessary to have an Apple Developer account to create and manage codesigning certificates as well as provisioning profiles, it is not strictly necessary to own or use an Apple device to do so.
+
+For the purposes of a plugin, a developer needs to create and maintain at the very least:
+
+* A certificate to sign the plugin itself (called "Developer ID Application")
+* A certificate to sign the package installer (called "Developer ID Installer")
+* A PKCS #12 certificate archive that will contain the private keys and associated application and installer certificates
+
+### Creating Certificates
+
+To create certificates, follow the [official Apple instructions](https://developer.apple.com/help/account/create-certificates/create-developer-id-certificates/) on the topic.
+
+> [!TIP]
+> Apple's instructions refer to another set of "instructions to [create a certificate signing request](https://developer.apple.com/help/account/create-certificates/create-a-certificate-signing-request)" as step number 4, which _do_ require a macOS device. As part of this guide, step number 4 is to be replaced with the instructions below.
+
+An appropriate certificate signing request (CSR) can be created using `openssl` on the command line:
+
+```Bash
+# First generate a 2048-bit RSA private key
+openssl genrsa -out Apple_Signing_Certificate_Private_Key.key 2048
+
+# Second, generate the actual CSR
+openssl req -out Apple_Signing_Certificate_CSR.csr -key Apple_Signing_Certificate_Private_Key.key -new -sha256
+```
+
+> [!CAUTION]
+> This private key file **has to be retained**, as it's the key associated with the created developer certificates and is also necessary to generate the PKCS #12 archive mentioned above. When using macOS, the CSR and key are automatically stored in the keychain.
+
+With the CSR and private key created locally, the remaining steps in Apple's instructions can now be followed as-is.
+
+> [!IMPORTANT]
+> Without access to a Mac, the same private key needs to be used to create the CSR for the "Developer ID Installer" certificate (due to a limitation of `openssl`).
+
+### Generate The PKCS12 Certificate Archive
+
+The PKCS #12 certificate archive is commonly created using macOS' Keychain application but can also be generated using `openssl` via the following commands:
+
+```Bash
+cat <Filename of Developer ID Application Certificate> <Filename of Developer ID Installer Certificate> > Github_Actions_Certificates.pem
+
+openssl pkcs12 -export -in Github_Actions_Certificates.pem -inkey Apple_Signing_Certificate_Private_Key.key -out Github_Actions_Certificates.p12
+```
+
+> [!NOTE]
+> By default separate private keys are used for each certificate when using macOS' built-in tools, but `openssl`'s command line interface is incapable of storing multiple certificate and private key pairs in PKCS #12 archives, thus the same private key has to be used.
+
+The generated file can be used for the steps outlined in [Setting Up Code Signing For GitHub Actions](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions).
