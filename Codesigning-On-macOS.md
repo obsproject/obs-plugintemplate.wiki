@@ -107,6 +107,16 @@ The plugin template supports code signing on GitHub Actions out of the box. The 
     * `MACOS_NOTARIZATION_USERNAME`: Your Apple Developer account's _Apple ID_
     * `MACOS_NOTARIZATION_PASSWORD`: Your Apple Developer account's _generated app password_
 
+### Beware Of Newlines In Your Base64 String
+
+By default the `base64` command-line tool might use formatting to generate its output and also add a final newline character. To avoid this, the `openssl` command-line tool can be used as an alternative:
+
+```Bash
+cat <PKCS12 archive> | openssl base64 -A
+```
+
+The generated base64-encoded string (either printed to the terminal or optionally redirected to a file) will be zero-terminated and not introduce an unwanted newline character.
+
 > [!CAUTION]
 > **DO NOT USE YOUR APPLE ID PASSWORD FOR NOTARIZATION!** 
 >
@@ -149,15 +159,18 @@ With the CSR and private key created locally, the remaining steps in Apple's ins
 
 ### Generate The PKCS12 Certificate Archive
 
-The PKCS #12 certificate archive is commonly created using macOS' Keychain application but can also be generated using `openssl` via the following commands:
+The PKCS #12 certificate archive is commonly created using macOS' Keychain application but can also be generated using `openssl` via the following commands.
 
 ```Bash
+# Concatenate the application and installer certificates
 cat <Filename of Developer ID Application Certificate> <Filename of Developer ID Installer Certificate> > Github_Actions_Certificates.pem
 
+# Create the PKCS #12 certificate archive
 openssl pkcs12 -export -in Github_Actions_Certificates.pem -inkey Apple_Signing_Certificate_Private_Key.key -out Github_Actions_Certificates.p12
 ```
 
 > [!NOTE]
 > By default separate private keys are used for each certificate when using macOS' built-in tools, but `openssl`'s command line interface is incapable of storing multiple certificate and private key pairs in PKCS #12 archives, thus the same private key has to be used.
+
 
 The generated file can be used for the steps outlined in [Setting Up Code Signing For GitHub Actions](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions).
