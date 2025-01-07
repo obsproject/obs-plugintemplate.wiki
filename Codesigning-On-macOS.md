@@ -166,7 +166,7 @@ The PKCS #12 certificate archive is commonly created using macOS' Keychain appli
 cat <Filename of Developer ID Application Certificate> <Filename of Developer ID Installer Certificate> > Github_Actions_Certificates.pem
 
 # Create the PKCS #12 certificate archive
-openssl pkcs12 -export -in Github_Actions_Certificates.pem -inkey Apple_Signing_Certificate_Private_Key.key -out Github_Actions_Certificates.p12
+openssl pkcs12 -legacy -export -in Github_Actions_Certificates.pem -inkey Apple_Signing_Certificate_Private_Key.key -out Github_Actions_Certificates.p12
 ```
 
 > [!NOTE]
