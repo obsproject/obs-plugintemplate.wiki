@@ -36,7 +36,7 @@ The overall file structure for plugins on Windows looks as follows:
 │     ╰─ my-plugin-example-file.png
 ```
 
-Be mindful of the `64bit` directory inside `bin` that needs to be used for historical reasons. Also ensure that the name of the sub-directory used in the `data` directory matches the name of your `.dll` file.
+Be mindful of the `64bit` directory inside `bin` that needs to be used for historical reasons.
 
 > [!CAUTION]
 > This plugin structure **requires** the plugin to be installed in `%PROGRAMDATA%\obs-studio\plugins` as the internal structure is different to the legacy structure used for plugins installed to the program directory.
