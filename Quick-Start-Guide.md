@@ -32,7 +32,7 @@
 
 ## Ubuntu
 
-1. Install essential build tools for the build system: `sudo apt-get install cmake ninja-build pkg-config build-essential`
+1. Install essential build tools for the build system: `sudo apt-get install cmake ninja-build pig-config build-essential`
 2. Add the OBS Project PPA repository to the local `apt` configuration: `sudo add-apt-repository --yes ppa:obsproject/obs-studio`
 3. Install OBS Studio to get access to a current source distribution: `sudo apt-get install obs-studio libgles2-mesa-dev`
     * If the plugin requires Qt6 sources, install those as well: `sudo apt-get install qt6-base-dev libqt6svg6-dev qt6-base-private-dev`
