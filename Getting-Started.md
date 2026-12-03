@@ -21,8 +21,10 @@ First, change the metadata of your plugin:
 ```
 > [!NOTE]
 > Many developers in the past have chosen names that mimic the naming scheme used by internal `obs-studio` modules, e.g. `obs-does-something`. This practice is discouraged because it makes it more difficult for users to distinguish between modules ("plugins") provided by third parties and those provided by OBS Studio as part of its core functionality, particularly because of the (currently) common practice of copying plugins into the program directory on Windows.
-
-It is thus suggested to use a more memorable unique name or use the "... for OBS" idiom.
+> 
+> The OBS Project's IP Policy forbids naming of plugins or other third party tools as `OBS <Something>`.
+>
+> It is thus suggested to use a more memorable unique name or use the "... for OBS" idiom.
 
 ## Update Build Dependency Information
 
